@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>فيديوهات Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root{
+    --pink:#ff8fb8; --pink-deep:#e7548c; --pink-soft:#ffe3ee;
+    --lav:#b79ced; --lav-deep:#7c5cbf; --lav-soft:#ece4fb;
+    --mint:#5fd3b3; --mint-deep:#1f9d7a; --mint-soft:#dcf7ee;
+    --sky:#7ec8f7; --sky-soft:#e2f2fe;
+    --ink:#46304a; --ink-soft:#7d6484; --card:#fffafd;
+    --shadow:0 10px 30px rgba(190,110,160,.18);
+    --radius:22px;
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:"Tajawal",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(700px 420px at 90% -5%, #ffd6e8 0%, transparent 60%),
+      radial-gradient(650px 420px at 0% 10%, #e3d8ff 0%, transparent 60%),
+      radial-gradient(600px 500px at 50% 110%, #cdeedd 0%, transparent 60%),
+      linear-gradient(160deg,#fff3f8 0%,#f3edff 55%,#e9fbf3 100%);
+    min-height:100vh;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 28px);
+  }
+  .wrap{ max-width:1180px; margin:0 auto; padding:22px 16px 0; }
+
+  /* ---------- header ---------- */
+  header{ text-align:center; padding:14px 6px 20px; }
+  .badge{
+    display:inline-flex; align-items:center; gap:8px; background:#fff; color:var(--pink-deep);
+    font-weight:800; font-size:.85rem; padding:7px 16px; border-radius:999px;
+    box-shadow:0 4px 14px rgba(231,84,140,.18); border:2px solid var(--pink-soft);
+  }
+  h1{
+    font-family:"Baloo Bhaijaan 2",sans-serif; font-weight:800;
+    font-size:clamp(1.9rem,5.5vw,3.1rem); line-height:1.25; margin-top:14px;
+    background:linear-gradient(90deg,var(--pink-deep),var(--lav-deep) 55%,var(--mint-deep));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  h1 .en{ direction:ltr; unicode-bidi:embed; }
+  .sub{ color:var(--ink-soft); font-size:clamp(.98rem,2.6vw,1.12rem); font-weight:500; margin-top:8px; line-height:1.8; }
+  .stats{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px; }
+  .stat{
+    background:rgba(255,255,255,.85); border-radius:16px; padding:9px 18px; font-weight:800;
+    box-shadow:0 4px 14px rgba(150,110,190,.14); font-size:.95rem;
+  }
+  .stat b{ font-family:"Baloo Bhaijaan 2",sans-serif; font-size:1.15rem; }
+  .stat.s1 b{color:var(--pink-deep)} .stat.s2 b{color:var(--lav-deep)} .stat.s3 b{color:var(--mint-deep)}
+
+  /* ---------- layout ---------- */
+  .layout{ display:grid; grid-template-columns:1fr; gap:20px; align-items:start; }
+  @media (min-width:920px){
+    .layout{ grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr); }
+    .player-col{ position:sticky; top:16px; }
+  }
+
+  /* ---------- player ---------- */
+  .player-card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:14px; border:2px solid #fff;
+  }
+  .video-shell{ position:relative; border-radius:16px; overflow:hidden; background:#2b1a33; aspect-ratio:16/9; }
+  video{ width:100%; height:100%; display:block; background:#2b1a33; object-fit:contain; }
+  video:fullscreen{ width:100%; height:100%; object-fit:contain; background:#000; }
+  video:-webkit-full-screen{ width:100%; height:100%; object-fit:contain; background:#000; }
+  .fs-btn{
+    position:absolute; top:12px; inset-inline-start:12px; z-index:6;
+    font-family:inherit; font-weight:800; font-size:1.08rem; cursor:pointer;
+    border:2.5px solid #fff; border-radius:999px; padding:14px 24px; min-height:56px;
+    background:linear-gradient(90deg,var(--pink-deep),var(--lav-deep)); color:#fff;
+    display:inline-flex; align-items:center; gap:8px;
+    box-shadow:0 8px 24px rgba(0,0,0,.45); transition:transform .15s, filter .15s;
+  }
+  .fs-btn:hover{ filter:brightness(1.12); }
+  .fs-btn:active{ transform:scale(.96); }
+  .btn-bigfs{
+    flex:1 1 100%; justify-content:center; font-size:1.08rem; padding:15px 22px; min-height:56px;
+    background:linear-gradient(90deg,var(--pink-deep),var(--lav-deep)); color:#fff;
+    box-shadow:0 8px 22px rgba(231,84,140,.4);
+  }
+  .theater-title,.rotate-hint{ display:none; }
+
+  /* ---------- theater mode (in-page fullscreen, no Fullscreen API needed) ---------- */
+  body.theater-on{ overflow:hidden; }
+  body.theater-on header, body.theater-on footer, body.theater-on .playlist-col, body.theater-on .chapters-card{ display:none; }
+  body.theater-on .video-shell{
+    position:fixed; inset:0; z-index:1000; width:100vw; height:100vh; height:100dvh;
+    border-radius:0; aspect-ratio:auto; background:#000;
+  }
+  body.theater-on video{ width:100%; height:100%; object-fit:contain; background:#000; }
+  body.theater-on .fs-btn{
+    top:calc(env(safe-area-inset-top,0px) + 14px); inset-inline-start:14px;
+    background:rgba(43,26,51,.85);
+  }
+  body.theater-on .theater-title{
+    display:block; position:absolute; top:calc(env(safe-area-inset-top,0px) + 18px);
+    inset-inline-end:16px; z-index:6; max-width:46vw; color:#fff; font-weight:800;
+    font-size:.88rem; line-height:1.55; text-align:end; text-shadow:0 2px 10px rgba(0,0,0,.8);
+  }
+  body.theater-on .theater-title .en{ direction:ltr; unicode-bidi:embed; }
+  @media (orientation:portrait){
+    body.theater-on .rotate-hint{
+      display:block; position:absolute; z-index:6; inset-inline:0; margin-inline:auto;
+      width:fit-content; max-width:92vw; text-align:center;
+      bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 72px);
+      background:rgba(43,26,51,.82); color:#fff; font-weight:800; font-size:.95rem;
+      padding:10px 20px; border-radius:999px; pointer-events:none;
+    }
+  }
+  .now{ padding:16px 6px 4px; }
+  .now-tag{
+    display:inline-block; font-size:.8rem; font-weight:800; color:#fff; padding:4px 12px;
+    border-radius:999px; background:linear-gradient(90deg,var(--pink),var(--lav));
+  }
+  .now h2{ font-family:"Baloo Bhaijaan 2",sans-serif; font-size:clamp(1.25rem,3.4vw,1.6rem); line-height:1.45; margin-top:9px; }
+  .now h2 .en{ direction:ltr; unicode-bidi:embed; color:var(--lav-deep); }
+  .now p{ color:var(--ink-soft); line-height:1.9; margin-top:6px; font-size:.99rem; }
+  .controls{ display:flex; flex-wrap:wrap; gap:9px; align-items:center; padding:14px 6px 6px; }
+  .btn{
+    font-family:inherit; font-weight:800; font-size:.95rem; cursor:pointer; border:none;
+    border-radius:999px; padding:11px 20px; min-height:44px; text-decoration:none;
+    display:inline-flex; align-items:center; gap:7px; transition:transform .15s, box-shadow .15s;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn-main{ background:linear-gradient(90deg,var(--pink),var(--lav)); color:#fff; box-shadow:0 6px 18px rgba(231,84,140,.35); }
+  .btn-ghost{ background:var(--lav-soft); color:var(--lav-deep); }
+  .btn-mint{ background:var(--mint-soft); color:var(--mint-deep); }
+  .btn:disabled{ opacity:.4; cursor:default; box-shadow:none; }
+  .speeds{ display:flex; gap:6px; align-items:center; margin-inline-start:auto; flex-wrap:wrap; }
+  .speeds span{ font-size:.85rem; font-weight:700; color:var(--ink-soft); }
+  .speed{
+    font-family:inherit; font-weight:800; font-size:.85rem; cursor:pointer; min-height:38px; min-width:48px;
+    border:2px solid var(--pink-soft); background:#fff; color:var(--ink-soft); border-radius:999px; padding:6px 12px;
+    direction:ltr;
+  }
+  .speed.on{ background:var(--pink); border-color:var(--pink); color:#fff; }
+  .auto-note{ font-size:.86rem; color:var(--ink-soft); padding:2px 6px 8px; font-weight:500; }
+
+  /* ---------- playlist ---------- */
+  .list-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 4px 12px; }
+  .list-head h3{ font-family:"Baloo Bhaijaan 2",sans-serif; font-size:1.3rem; }
+  .list-head .count{ font-size:.85rem; font-weight:800; color:var(--pink-deep); background:var(--pink-soft); padding:5px 13px; border-radius:999px; white-space:nowrap; }
+  .playlist{ display:flex; flex-direction:column; gap:12px; }
+  .lec{
+    display:flex; gap:13px; width:100%; text-align:start; cursor:pointer; font-family:inherit;
+    background:var(--card); border:2.5px solid transparent; border-radius:18px; padding:11px;
+    box-shadow:0 5px 16px rgba(150,110,190,.12); transition:transform .15s, border-color .15s, box-shadow .15s;
+    align-items:center; color:var(--ink);
+  }
+  .lec:hover{ transform:translateY(-2px); }
+  .lec.active{ border-color:var(--pink); box-shadow:0 10px 24px rgba(231,84,140,.28); background:linear-gradient(120deg,#fff5fa,#f6f0ff); }
+  .thumb{ position:relative; flex:0 0 118px; border-radius:12px; overflow:hidden; aspect-ratio:16/9; background:#efe6f7; }
+  .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .play{
+    position:absolute; inset:0; display:grid; place-items:center; background:rgba(70,35,80,.28);
+    color:#fff; font-size:1.25rem; opacity:0; transition:opacity .15s;
+  }
+  .lec:hover .play, .lec.active .play{ opacity:1; }
+  .thumb .dur{
+    position:absolute; bottom:5px; inset-inline-end:5px; background:rgba(43,26,51,.82); color:#fff;
+    font-size:.72rem; font-weight:800; padding:2px 8px; border-radius:7px; direction:ltr;
+  }
+  .lec-body{ flex:1; min-width:0; }
+  .lec-num{ font-size:.78rem; font-weight:800; }
+  .lec:nth-child(4n+1) .lec-num{color:var(--pink-deep)}
+  .lec:nth-child(4n+2) .lec-num{color:var(--lav-deep)}
+  .lec:nth-child(4n+3) .lec-num{color:var(--mint-deep)}
+  .lec:nth-child(4n+4) .lec-num{color:#2b8ac6}
+  .lec-title{ font-weight:800; font-size:1rem; line-height:1.5; margin-top:2px; }
+  .lec-title .en{ direction:ltr; unicode-bidi:embed; }
+  .lec-meta{ font-size:.83rem; color:var(--ink-soft); margin-top:3px; line-height:1.7; }
+  .eq{ display:none; gap:3px; align-items:flex-end; height:18px; flex:0 0 auto; padding-inline-end:4px; }
+  .lec.active.playing .eq{ display:flex; }
+  .eq i{ width:4px; border-radius:3px; background:linear-gradient(var(--pink),var(--lav)); animation:eq .7s ease-in-out infinite alternate; }
+  .eq i:nth-child(1){ height:60%; } .eq i:nth-child(2){ height:100%; animation-delay:.18s; } .eq i:nth-child(3){ height:45%; animation-delay:.36s; }
+  @keyframes eq{ from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+  @media (prefers-reduced-motion:reduce){ .eq i{ animation:none; } html{scroll-behavior:auto;} }
+
+  footer{ text-align:center; color:var(--ink-soft); font-size:.9rem; font-weight:500; padding:30px 10px 6px; line-height:1.9; }
+
+  .toast{
+    position:fixed; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 18px);
+    inset-inline:0; margin-inline:auto; width:fit-content; max-width:92vw; z-index:50;
+    background:#46304a; color:#fff; font-weight:800; font-size:.95rem; text-align:center;
+    padding:13px 24px; border-radius:999px; box-shadow:0 12px 30px rgba(70,48,74,.4);
+    opacity:0; pointer-events:none; transform:translateY(14px); transition:opacity .3s, transform .3s;
+  }
+  .toast.show{ opacity:1; transform:translateY(0); }
+
+  @media (max-width:520px){
+    .thumb{ flex-basis:104px; }
+    .speeds{ margin-inline-start:0; }
+    .btn{ padding:11px 16px; }
+  }
+
+  /* ---------- chapters ---------- */
+  .chapters-card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:2px solid #fff; padding:16px; margin-top:18px; }
+  .chapters-card h3{ font-family:"Baloo Bhaijaan 2",sans-serif; font-size:1.25rem; }
+  .chapters-note{ color:var(--ink-soft); font-size:.9rem; line-height:1.8; margin:4px 0 12px; font-weight:500; }
+  .chapters{ display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto; padding-inline-end:4px; }
+  .chap{ display:flex; align-items:center; gap:11px; width:100%; text-align:start; cursor:pointer; font-family:inherit;
+    background:#fff; border:2px solid var(--lav-soft); border-radius:14px; padding:10px 13px; color:var(--ink);
+    font-weight:700; font-size:.95rem; line-height:1.6; transition:border-color .15s, background .15s, transform .15s; }
+  .chap:hover{ border-color:var(--pink); transform:translateY(-1px); }
+  .chap.active{ background:linear-gradient(120deg,#fff5fa,#f6f0ff); border-color:var(--pink); }
+  .chap .ctime{ direction:ltr; unicode-bidi:embed; flex:0 0 auto; background:var(--pink-soft); color:var(--pink-deep);
+    font-weight:800; font-size:.82rem; padding:3px 10px; border-radius:999px; }
+  .chap .cslide{ flex:0 0 auto; color:var(--ink-soft); font-size:.8rem; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">🎬 شرح مفصّل بالعامية المصرية</span>
+    <h1>فيديوهات <span class="en">Machine Learning</span></h1>
+    <p class="sub">المحاضرات التلاتة متشرحة سلايد سلايد وبأمثلة عملية من الحياة تثبت في الدماغ،<br>اختار المحاضرة اللي عايزها واضغط عليها وهتشتغل على طول.</p>
+    <div class="stats">
+      <span class="stat s1"><b>3</b> فيديوهات</span>
+      <span class="stat s2"><b>473</b> سلايد</span>
+      <span class="stat s3">المدة كلها <b>5 ساعات و41 دقيقة</b></span>
+    </div>
+  </header>
+  <div class="layout">
+    <section class="player-col" id="playerCol">
+      <div class="player-card">
+        <div class="video-shell" id="videoShell">
+          <video id="player" controls playsinline preload="metadata" poster="assets/thumbs/lecture1.jpg"></video>
+          <button class="fs-btn" id="fsBtn" type="button" aria-pressed="false" aria-label="تكبير الفيديو لملء الشاشة">⛶ كبّر الفيديو</button>
+          <span class="theater-title" id="theaterTitle"></span>
+          <span class="rotate-hint">📱 لفّ الموبايل بالعرض عشان الفيديو يبقى أكبر</span>
+        </div>
+        <div class="now">
+          <span class="now-tag" id="nowTag">فيديو 1 من 3</span>
+          <h2 id="nowTitle"></h2>
+          <p id="nowDesc"></p>
+        </div>
+        <div class="controls">
+          <button class="btn btn-bigfs" id="bigFsBtn" type="button" aria-pressed="false">⛶ كبّر الفيديو لملء الشاشة</button>
+          <button class="btn btn-ghost" id="prevBtn" type="button">⏮ اللي قبلها</button>
+          <button class="btn btn-main" id="nextBtn" type="button">اللي بعدها ⏭</button>
+          <a class="btn btn-mint" id="dlBtn" href="#" download>⬇ نزّل الفيديو</a>
+          <div class="speeds" role="group" aria-label="سرعة التشغيل">
+            <span>السرعة:</span>
+            <button class="speed on" type="button" data-speed="1">1×</button>
+            <button class="speed" type="button" data-speed="1.25">1.25×</button>
+            <button class="speed" type="button" data-speed="1.5">1.5×</button>
+            <button class="speed" type="button" data-speed="2">2×</button>
+          </div>
+        </div>
+        <p class="auto-note">✨ لما الفيديو يخلص، المحاضرة اللي بعدها هتشتغل لوحدها.</p>
+      </div>
+      <div class="chapters-card">
+        <h3>🧭 فصول المحاضرة</h3>
+        <p class="chapters-note">اضغط على أي فصل والفيديو هينط لبدايته على طول ويشتغل.</p>
+        <div class="chapters" id="chapters"></div>
+      </div>
+    </section>
+    <section class="playlist-col">
+      <div class="list-head">
+        <h3>📚 قائمة المحاضرات</h3>
+        <span class="count">3 فيديوهات</span>
+      </div>
+      <div class="playlist" id="playlist"></div>
+    </section>
+  </div>
+  <footer>بالتوفيق في المذاكرة 🌸<br>ممكن تبعت الصفحة دي لأي حد بيذاكر المادة، الشرح عام وينفع الكل.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+var LECTURES = [{"file": "lecture1", "num": "محاضرة 1", "en": "Linear Algebra for Data Science", "meta": "91 سلايد · 66 دقيقة", "dur": "66:15", "desc": "الفيكتورز والنورمز والدوت برودكت وعمليات الماتريكس، وحل أنظمة المعادلات والإيشيلون والرانك، وآخرها الإيجن فاليو والإيجن فيكتور وفكرة الـ PCA وضغط الصور، كلها بأمثلة من الحياة.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "المقدمة وضغط الصورة والرانك"}, {"t": 365, "time": "06:05", "slide": 9, "title": "الداتا وتوقع سعر البيت"}, {"t": 865, "time": "14:25", "slide": 20, "title": "الفيكتورز"}, {"t": 1424, "time": "23:44", "slide": 33, "title": "النورمز"}, {"t": 1936, "time": "32:16", "slide": 45, "title": "الدوت برودكت والبروجيكشن"}, {"t": 2276, "time": "37:56", "slide": 53, "title": "عمليات الماتريكس"}, {"t": 2701, "time": "45:01", "slide": 63, "title": "أنظمة المعادلات اللينير"}, {"t": 3087, "time": "51:27", "slide": 72, "title": "تحليل الحل والإيشيلون والرانك"}, {"t": 3554, "time": "59:14", "slide": 83, "title": "الإيجن فاليو والإيجن فيكتور والبي سي إيه"}]}, {"file": "lecture2", "num": "محاضرة 2", "en": "Probability & Statistics", "meta": "101 سلايد · 73 دقيقة", "dur": "72:41", "desc": "الاحتمال وعدم اليقين، الاحتمال الشرطي وقاعدة بايز، الشبكات البايزية والاستدلال والعينات، ماركوف والهيدن ماركوف، وبعدين الإحصا والتوزيع الجاوسي والفاريانس والكوريليشن.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "مدخل: الاحتمال وعدم اليقين"}, {"t": 307, "time": "05:07", "slide": 8, "title": "الاحتمال الشرطي والاستقلال"}, {"t": 729, "time": "12:09", "slide": 18, "title": "أمثلة النرد العادل والمغشوش"}, {"t": 858, "time": "14:18", "slide": 21, "title": "التوقع الشرطي"}, {"t": 1247, "time": "20:47", "slide": 30, "title": "البوستيريور واللايكليهود وبايز"}, {"t": 1579, "time": "26:19", "slide": 38, "title": "الاحتمال المشترك وقواعد الاحتمالات"}, {"t": 1875, "time": "31:15", "slide": 45, "title": "الشبكات البايزية: مثال المطر والقطر"}, {"t": 2345, "time": "39:05", "slide": 56, "title": "الاستدلال والاستدلال بالعد"}, {"t": 2581, "time": "43:01", "slide": 61, "title": "العينات Sampling"}, {"t": 2873, "time": "47:53", "slide": 68, "title": "ماركوف والهيدن ماركوف"}, {"t": 3250, "time": "54:10", "slide": 77, "title": "تنفيذ HMM بالكود"}, {"t": 3518, "time": "58:38", "slide": 83, "title": "الإحصا وأهميتها للماشين ليرنينج"}, {"t": 3812, "time": "1:03:32", "slide": 90, "title": "التوزيع الجاوسي والفاريانس"}, {"t": 4201, "time": "1:10:01", "slide": 99, "title": "الكوريليشن واختبارات الفرضيات والخلاصة"}]}, {"file": "lecture3", "num": "آخر محاضرة · Topic 3", "en": "Pipeline of Training Model", "meta": "281 سلايد · 3 ساعات و22 دقيقة", "dur": "3:21:53", "desc": "المحاضرة الأخيرة كاملة في فيديو واحد: جمع الداتا والبري بروسيسينج للنصوص والصور واستخراج الفيتشرز، وبعدين الموديلز الموجهة زي الريجرشن وناييف بايز وشجرة القرار وKNN والجراديانت ديسنت، وآخرها التعلم غير الموجه والكلاسترينج وK-Means وخوارزمية Apriori. استخدم أزرار الفصول تحت الفيديو عشان تنط للحتة اللي عايزها على طول.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "المقدمة وخريطة المحاضرة"}, {"t": 475, "time": "07:55", "slide": 11, "title": "خطوات البايب لاين"}, {"t": 761, "time": "12:41", "slide": 17, "title": "جمع الداتا"}, {"t": 1050, "time": "17:30", "slide": 23, "title": "البري بروسيسينج وتنضيف الداتا"}, {"t": 1514, "time": "25:14", "slide": 33, "title": "المين والميديان والمود والقيم الناقصة"}, {"t": 2074, "time": "34:34", "slide": 45, "title": "الأوت لايرز والكوارتايلز"}, {"t": 2562, "time": "42:42", "slide": 55, "title": "النورمالايزيشن"}, {"t": 2982, "time": "49:42", "slide": 64, "title": "الإنتربوليشن"}, {"t": 3126, "time": "52:06", "slide": 67, "title": "بري بروسيسينج النصوص"}, {"t": 3477, "time": "57:57", "slide": 75, "title": "بري بروسيسينج الصور"}, {"t": 4099, "time": "1:08:19", "slide": 89, "title": "تقسيم الداتا واستخراج الفيتشرز"}, {"t": 4423, "time": "1:13:43", "slide": 96, "title": "بريويت واستخراج الفيتشرز"}, {"t": 4546, "time": "1:15:46", "slide": 99, "title": "الهوج HOG"}, {"t": 5389, "time": "1:29:49", "slide": 119, "title": "الفيتشرز المحلية والكي بوينتس وDoG"}, {"t": 6243, "time": "1:44:03", "slide": 140, "title": "ديسكربتور SIFT"}, {"t": 6769, "time": "1:52:49", "slide": 153, "title": "مطابقة الفيتشرز واختبار لوي"}, {"t": 6970, "time": "1:56:10", "slide": 158, "title": "الموديلينج والسوبرفايزد"}, {"t": 7218, "time": "2:00:18", "slide": 164, "title": "الريجرشن واللينير ريجرشن"}, {"t": 7664, "time": "2:07:44", "slide": 174, "title": "الكلاسيفايرز وناييف بايز"}, {"t": 8148, "time": "2:15:48", "slide": 185, "title": "شجرة القرار"}, {"t": 8432, "time": "2:20:32", "slide": 191, "title": "شجرة القرار: الإنتروبي وكسب المعلومات"}, {"t": 9021, "time": "2:30:21", "slide": 205, "title": "أقرب الجيران KNN"}, {"t": 9215, "time": "2:33:35", "slide": 210, "title": "الشبكات العصبية والبيرسيبترون"}, {"t": 9454, "time": "2:37:34", "slide": 216, "title": "اللوجستك ريجرشن والسيجمويد"}, {"t": 9817, "time": "2:43:37", "slide": 225, "title": "الجراديانت ديسنت"}, {"t": 10327, "time": "2:52:07", "slide": 238, "title": "التعلم غير الموجه Unsupervised"}, {"t": 10562, "time": "2:56:02", "slide": 244, "title": "الكلاسترينج وK-Means"}, {"t": 11006, "time": "3:03:26", "slide": 255, "title": "مقاييس المسافة"}, {"t": 11162, "time": "3:06:02", "slide": 259, "title": "شغل K-Means وWSS وطريقة الإلبو"}, {"t": 11504, "time": "3:11:44", "slide": 268, "title": "خوارزمية Apriori"}, {"t": 11875, "time": "3:17:55", "slide": 277, "title": "الدعم والثقة Support & Confidence"}, {"t": 12042, "time": "3:20:42", "slide": 281, "title": "الخلاصة والتركيز للامتحان"}]}];
+var player=document.getElementById('player'), playlist=document.getElementById('playlist'),
+ nowTag=document.getElementById('nowTag'), nowTitle=document.getElementById('nowTitle'), nowDesc=document.getElementById('nowDesc'),
+ prevBtn=document.getElementById('prevBtn'), nextBtn=document.getElementById('nextBtn'), dlBtn=document.getElementById('dlBtn'),
+ toast=document.getElementById('toast'), chaptersBox=document.getElementById('chapters');
+var current=0, speed=1, toastTimer=null, chapBtns=[];
+function showToast(msg){ toast.textContent=msg; toast.classList.add('show'); clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){toast.classList.remove('show');},3400); }
+LECTURES.forEach(function(lec,i){
+ var b=document.createElement('button'); b.type='button'; b.className='lec';
+ b.setAttribute('aria-label','تشغيل '+lec.num+' '+lec.en);
+ b.innerHTML='<span class="thumb"><img src="assets/thumbs/'+lec.file+'.jpg" alt="" loading="lazy">'+
+  '<span class="play">▶</span><span class="dur">'+lec.dur+'</span></span>'+
+  '<span class="lec-body"><span class="lec-num">'+lec.num+'</span>'+
+  '<span class="lec-title" style="display:block"><span class="en">'+lec.en+'</span></span>'+
+  '<span class="lec-meta" style="display:block">'+lec.meta+'</span></span>'+
+  '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
+ b.addEventListener('click',function(){playLecture(i,true);});
+ playlist.appendChild(b);
+});
+var cards=playlist.querySelectorAll('.lec');
+function buildChapters(lec){
+ chaptersBox.innerHTML=''; chapBtns=[];
+ lec.chapters.forEach(function(ch){
+  var b=document.createElement('button'); b.type='button'; b.className='chap';
+  b.innerHTML='<span class="ctime">'+ch.time+'</span><span>'+ch.title+'</span><span class="cslide">سلايد '+ch.slide+'</span>';
+  b.addEventListener('click',function(){
+   function go(){ try{player.currentTime=ch.t;}catch(e){} var p=player.play(); if(p&&p.catch)p.catch(function(){}); }
+   if(player.readyState>=1) go();
+   else { player.addEventListener('loadedmetadata',go,{once:true}); player.load(); }
+   showToast('▶ '+ch.title+' · '+ch.time);
+  });
+  chaptersBox.appendChild(b); chapBtns.push(b);
+ });
+}
+function loadLecture(i){
+ current=i; var lec=LECTURES[i];
+ player.src='assets/'+lec.file+'.mp4'; player.poster='assets/thumbs/'+lec.file+'.jpg'; player.playbackRate=speed;
+ nowTag.textContent=lec.num+' · فيديو '+(i+1)+' من '+LECTURES.length;
+ nowTitle.innerHTML=lec.num+' — <span class="en">'+lec.en+'</span>';
+ document.getElementById('theaterTitle').innerHTML=lec.num+' — <span class="en">'+lec.en+'</span>';
+ nowDesc.textContent=lec.desc;
+ dlBtn.href='assets/'+lec.file+'.mp4'; dlBtn.setAttribute('download',lec.file+'.mp4');
+ prevBtn.disabled=(i===0); nextBtn.disabled=(i===LECTURES.length-1);
+ cards.forEach(function(c,j){c.classList.toggle('active',j===i); c.classList.remove('playing');});
+ buildChapters(lec);
+ document.title=lec.num+' — '+lec.en+' | Machine Learning';
+}
+function playLecture(i,scroll){
+ loadLecture(i); var p=player.play(); if(p&&p.catch)p.catch(function(){});
+ if(scroll&&window.innerWidth<920) document.getElementById('playerCol').scrollIntoView({behavior:'smooth',block:'start'});
+}
+prevBtn.addEventListener('click',function(){if(current>0)playLecture(current-1,false);});
+nextBtn.addEventListener('click',function(){if(current<LECTURES.length-1)playLecture(current+1,false);});
+player.addEventListener('ended',function(){
+ if(current<LECTURES.length-1){showToast('خلصت '+LECTURES[current].num+' 🎉 هنكمل بـ'+LECTURES[current+1].num); playLecture(current+1,false);}
+ else showToast('برافو! خلصت كل المحاضرات 🎓🌸');
+});
+player.addEventListener('play',function(){cards[current].classList.add('playing');});
+player.addEventListener('pause',function(){cards[current].classList.remove('playing');});
+player.addEventListener('timeupdate',function(){
+ var chs=LECTURES[current].chapters, idx=-1;
+ for(var k=0;k<chs.length;k++) if(player.currentTime>=chs[k].t) idx=k;
+ chapBtns.forEach(function(b,j){b.classList.toggle('active',j===idx);});
+});
+document.querySelectorAll('.speed').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  speed=parseFloat(btn.getAttribute('data-speed')); player.playbackRate=speed;
+  document.querySelectorAll('.speed').forEach(function(b){b.classList.toggle('on',b===btn);});
+ });
+});
+var fsBtn=document.getElementById('fsBtn'), bigFsBtn=document.getElementById('bigFsBtn'),
+ videoShell=document.getElementById('videoShell'), theaterOn=false, wasNativeFullscreen=false;
+function setTheater(on){
+ theaterOn=on; document.body.classList.toggle('theater-on',on);
+ fsBtn.textContent=on?'✕ صغّر الفيديو':'⛶ كبّر الفيديو';
+ fsBtn.setAttribute('aria-pressed',on?'true':'false');
+ fsBtn.setAttribute('aria-label',on?'تصغير الفيديو والرجوع للصفحة':'تكبير الفيديو لملء الشاشة');
+ bigFsBtn.textContent=on?'✕ صغّر الفيديو':'⛶ كبّر الفيديو لملء الشاشة';
+ bigFsBtn.setAttribute('aria-pressed',on?'true':'false');
+}
+function tryNativeFullscreen(){
+ try{ var req=videoShell.requestFullscreen||videoShell.webkitRequestFullscreen;
+  if(req){var r=req.call(videoShell); if(r&&r.catch)r.catch(function(){});}
+  else if(player.webkitEnterFullscreen) player.webkitEnterFullscreen();
+ }catch(e){}
+}
+function toggleTheater(){
+ if(theaterOn){ setTheater(false);
+  try{ if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
+   else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen(); }catch(e){}
+ } else { setTheater(true); tryNativeFullscreen(); }
+}
+fsBtn.addEventListener('click',toggleTheater);
+bigFsBtn.addEventListener('click',toggleTheater);
+function onFullscreenChange(){
+ var el=document.fullscreenElement||document.webkitFullscreenElement;
+ if(el) wasNativeFullscreen=true;
+ else if(wasNativeFullscreen){wasNativeFullscreen=false; if(theaterOn)setTheater(false);}
+}
+document.addEventListener('fullscreenchange',onFullscreenChange);
+document.addEventListener('webkitfullscreenchange',onFullscreenChange);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&theaterOn&&!document.fullscreenElement)setTheater(false);});
+loadLecture(0);
+</script>
+</body>
+</html>
